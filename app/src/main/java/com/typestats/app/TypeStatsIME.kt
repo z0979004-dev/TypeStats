@@ -58,10 +58,12 @@ class TypeStatsIME : InputMethodService() {
     }
 
     private fun openStatsScreen() {
-        val intent = Intent(this, StatsActivity::class.java)
-        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or
-            Intent.FLAG_ACTIVITY_CLEAR_TOP or
-            Intent.FLAG_ACTIVITY_SINGLE_TOP
-        applicationContext.startActivity(intent)
+        try {
+            val intent = Intent(applicationContext, StatsActivity::class.java)
+            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+            applicationContext.startActivity(intent)
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
     }
 }
