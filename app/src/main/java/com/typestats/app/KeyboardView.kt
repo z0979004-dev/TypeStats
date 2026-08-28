@@ -8,10 +8,6 @@ import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
 
-/**
- * Простая клавиатура ЙЦУКЕН, рисуется программно кнопками (без XML keyboard-layout),
- * чтобы было легко контролировать формы и события нажатия/отпускания для замера holdMs.
- */
 class KeyboardView(
     context: Context,
     private val onChar: (Char) -> Unit,
@@ -40,14 +36,14 @@ class KeyboardView(
     init {
         orientation = VERTICAL
         setBackgroundColor(Color.parseColor("#D6D9DD"))
-        setPadding(dp(4), dp(6), dp(4), dp(6))
+        setPadding(dp(3), dp(8), dp(3), dp(8))
 
         for (rowIndex in rowsLower.indices) {
             val row = LinearLayout(context)
             row.orientation = HORIZONTAL
             row.gravity = Gravity.CENTER
             val rowParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
-            rowParams.bottomMargin = dp(4)
+            rowParams.bottomMargin = dp(6)
             row.layoutParams = rowParams
 
             val rowButtons = mutableListOf<Button>()
@@ -65,12 +61,11 @@ class KeyboardView(
             addView(row)
         }
 
-        // Нижний ряд: Shift, запятая, Backspace
         val ctrlRow1 = LinearLayout(context)
         ctrlRow1.orientation = HORIZONTAL
         ctrlRow1.gravity = Gravity.CENTER
         val ctrlParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
-        ctrlParams.bottomMargin = dp(4)
+        ctrlParams.bottomMargin = dp(6)
         ctrlRow1.layoutParams = ctrlParams
 
         val shiftBtn = makeKey("⇧", widthWeight = 1.5f)
@@ -95,13 +90,12 @@ class KeyboardView(
 
         addView(ctrlRow1)
 
-        // Последний ряд: кнопка статистики, пробел, Enter
         val ctrlRow2 = LinearLayout(context)
         ctrlRow2.orientation = HORIZONTAL
         ctrlRow2.gravity = Gravity.CENTER
         ctrlRow2.layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
 
-        val statsBtn = makeKey("📊", widthWeight = 1.2f)
+        val statsBtn = makeKey("📊", widthWeight = 1.3f)
         statsBtn.setOnClickListener { onOpenStats() }
         ctrlRow2.addView(statsBtn)
 
@@ -109,7 +103,7 @@ class KeyboardView(
         spaceBtn.setOnClickListener { onSpace() }
         ctrlRow2.addView(spaceBtn)
 
-        val enterBtn = makeKey("⏎", widthWeight = 1.2f)
+        val enterBtn = makeKey("⏎", widthWeight = 1.3f)
         enterBtn.setOnClickListener { onEnter() }
         ctrlRow2.addView(enterBtn)
 
@@ -126,16 +120,32 @@ class KeyboardView(
         val btn = Button(context)
         btn.text = label
         btn.isAllCaps = false
-        btn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
+        btn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
         btn.setTextColor(Color.BLACK)
-        btn.setBackgroundColor(Color.WHITE)
         btn.stateListAnimator = null
-        val params = LayoutParams(0, dp(46), widthWeight)
-        params.marginStart = dp(2)
-        params.marginEnd = dp(2)
+        btn.background = makeKeyBackground()
+        val params = LayoutParams(0, dp(58), widthWeight)
+        params.marginStart = dp(3)
+        params.marginEnd = dp(3)
         btn.layoutParams = params
         btn.setPadding(0, 0, 0, 0)
+        btn.elevation = dp(1).toFloat()
         return btn
+    }
+
+    private fun makeKeyBackground(): android.graphics.drawable.Drawable {
+        val normal = android.graphics.drawable.GradientDrawable()
+        normal.setColor(Color.WHITE)
+        normal.cornerRadius = dp(6).toFloat()
+
+        val pressed = android.graphics.drawable.GradientDrawable()
+        pressed.setColor(Color.parseColor("#C7D4E8"))
+        pressed.cornerRadius = dp(6).toFloat()
+
+        val states = android.graphics.drawable.StateListDrawable()
+        states.addState(intArrayOf(android.R.attr.state_pressed), pressed)
+        states.addState(intArrayOf(), normal)
+        return states
     }
 
     private fun dp(value: Int): Int {
