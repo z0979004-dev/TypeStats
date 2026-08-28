@@ -7,6 +7,11 @@ import android.view.Gravity
 import android.widget.Button
 import android.widget.LinearLayout
 
+/**
+ * Клавиатура ЙЦУКЕН в классической компоновке (как Gboard/SwiftKey):
+ * 3 ровных ряда букв во всю ширину, Shift/Backspace встроены в третий ряд букв,
+ * снизу один общий ряд со знаками препинания, пробелом, Enter и кнопкой статистики.
+ */
 class KeyboardView(
     context: Context,
     private val onChar: (Char) -> Unit,
@@ -26,7 +31,7 @@ class KeyboardView(
     private val row3Lower = "ячсмитьбю"
     private val row3Upper = "ЯЧСМИТЬБЮ"
 
-    private val allLetterButtons = mutableListOf<Pair<Button, Int>>()
+    private val allLetterButtons = mutableListOf<Pair<Button, Int>>() // кнопка + индекс в своём ряду
     private val row1Buttons = mutableListOf<Button>()
     private val row2Buttons = mutableListOf<Button>()
     private val row3Buttons = mutableListOf<Button>()
@@ -37,6 +42,7 @@ class KeyboardView(
         setBackgroundColor(Color.parseColor("#D6D9DD"))
         setPadding(dp(3), dp(8), dp(3), dp(8))
 
+        // Ряд 1: й ц у к е н г ш щ з х ъ
         addRow { row ->
             for ((i, ch) in row1Lower.withIndex()) {
                 val btn = makeKey(ch.toString())
@@ -46,6 +52,7 @@ class KeyboardView(
             }
         }
 
+        // Ряд 2: ф ы в а п р о л д ж э
         addRow { row ->
             for ((i, ch) in row2Lower.withIndex()) {
                 val btn = makeKey(ch.toString())
@@ -55,6 +62,7 @@ class KeyboardView(
             }
         }
 
+        // Ряд 3: Shift, я ч с м и т ь б ю, Backspace — всё в одном ряду
         addRow { row ->
             val shiftBtn = makeKey("⇧", widthWeight = 1.5f)
             shiftBtn.setOnClickListener {
@@ -76,6 +84,7 @@ class KeyboardView(
             row.addView(backspaceBtn)
         }
 
+        // Нижний ряд: статистика, запятая, пробел, точка, Enter — всё вместе
         addRow(marginBottom = false) { row ->
             val statsBtn = makeKey("📊", widthWeight = 1.2f)
             statsBtn.setOnClickListener { onOpenStats() }
