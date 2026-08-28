@@ -5,11 +5,6 @@ import android.inputmethodservice.InputMethodService
 import android.view.KeyEvent as AndroidKeyEvent
 import android.view.View
 
-/**
- * Сервис клавиатуры. Рисует KeyboardView, ловит нажатия символов,
- * отправляет их в редактируемое поле (через InputConnection) и одновременно
- * логирует таймстампы в KeyEventStore для последующего расчёта статистики.
- */
 class TypeStatsIME : InputMethodService() {
 
     private var lastEventTime: Long = 0L
@@ -31,7 +26,6 @@ class TypeStatsIME : InputMethodService() {
         val ic = currentInputConnection ?: return
         ic.commitText(ch.toString(), 1)
         logEvent(ch, isBackspace = false)
-        // Shift сбрасывается после одной буквы, как обычно на мобильных клавиатурах
         if (shiftOn) {
             shiftOn = false
         }
@@ -52,8 +46,6 @@ class TypeStatsIME : InputMethodService() {
 
     private fun logEvent(char: Char?, isBackspace: Boolean) {
         val now = System.currentTimeMillis()
-        // holdMs здесь не измеряем по down/up физической клавиши (это программные кнопки),
-        // вместо этого используем -1 как "неизвестно" — движок статистики это учитывает.
         KeyEventStore.addEvent(
             KeyEvent(
                 timestampMs = now,
@@ -67,7 +59,9 @@ class TypeStatsIME : InputMethodService() {
 
     private fun openStatsScreen() {
         val intent = Intent(this, StatsActivity::class.java)
-        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
-        startActivity(intent)
+        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+            Intent.FLAG_ACTIVITY_CLEAR_TOP or
+            Intent.FLAG_ACTIVITY_SINGLE_TOP
+        applicationContext.startActivity(intent)
     }
 }
