@@ -4,7 +4,6 @@ import android.content.Context
 import android.graphics.Color
 import android.util.TypedValue
 import android.view.Gravity
-import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
 
@@ -19,18 +18,18 @@ class KeyboardView(
 ) : LinearLayout(context) {
 
     private var shiftOn = false
-    private val rowsLower = listOf(
-        "йцукенгшщзхъ",
-        "фывапролджэ",
-        "ячсмитьбю"
-    )
-    private val rowsUpper = listOf(
-        "ЙЦУКЕНГШЩЗХЪ",
-        "ФЫВАПРОЛДЖЭ",
-        "ЯЧСМИТЬБЮ"
-    )
 
-    private val letterButtons = mutableListOf<MutableList<Button>>()
+    private val row1Lower = "йцукенгшщзхъ"
+    private val row1Upper = "ЙЦУКЕНГШЩЗХЪ"
+    private val row2Lower = "фывапролджэ"
+    private val row2Upper = "ФЫВАПРОЛДЖЭ"
+    private val row3Lower = "ячсмитьбю"
+    private val row3Upper = "ЯЧСМИТЬБЮ"
+
+    private val allLetterButtons = mutableListOf<Pair<Button, Int>>()
+    private val row1Buttons = mutableListOf<Button>()
+    private val row2Buttons = mutableListOf<Button>()
+    private val row3Buttons = mutableListOf<Button>()
     private var shiftButton: Button? = null
 
     init {
@@ -38,104 +37,103 @@ class KeyboardView(
         setBackgroundColor(Color.parseColor("#D6D9DD"))
         setPadding(dp(3), dp(8), dp(3), dp(8))
 
-        for (rowIndex in rowsLower.indices) {
-            val row = LinearLayout(context)
-            row.orientation = HORIZONTAL
-            row.gravity = Gravity.CENTER
-            val rowParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
-            rowParams.bottomMargin = dp(6)
-            row.layoutParams = rowParams
-
-            val rowButtons = mutableListOf<Button>()
-            for (ch in rowsLower[rowIndex]) {
+        addRow { row ->
+            for ((i, ch) in row1Lower.withIndex()) {
                 val btn = makeKey(ch.toString())
-                val index = rowsLower[rowIndex].indexOf(ch)
-                btn.setOnClickListener {
-                    val current = if (shiftOn) rowsUpper[rowIndex][index] else rowsLower[rowIndex][index]
-                    onChar(current)
-                }
+                btn.setOnClickListener { onChar(if (shiftOn) row1Upper[i] else row1Lower[i]) }
                 row.addView(btn)
-                rowButtons.add(btn)
+                row1Buttons.add(btn)
             }
-            letterButtons.add(rowButtons)
-            addView(row)
         }
 
-        val ctrlRow1 = LinearLayout(context)
-        ctrlRow1.orientation = HORIZONTAL
-        ctrlRow1.gravity = Gravity.CENTER
-        val ctrlParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
-        ctrlParams.bottomMargin = dp(6)
-        ctrlRow1.layoutParams = ctrlParams
-
-        val shiftBtn = makeKey("⇧", widthWeight = 1.5f)
-        shiftBtn.setOnClickListener {
-            shiftOn = onShiftToggle()
-            updateShiftVisual()
+        addRow { row ->
+            for ((i, ch) in row2Lower.withIndex()) {
+                val btn = makeKey(ch.toString())
+                btn.setOnClickListener { onChar(if (shiftOn) row2Upper[i] else row2Lower[i]) }
+                row.addView(btn)
+                row2Buttons.add(btn)
+            }
         }
-        ctrlRow1.addView(shiftBtn)
-        this.shiftButton = shiftBtn
 
-        val commaBtn = makeKey(",")
-        commaBtn.setOnClickListener { onChar(',') }
-        ctrlRow1.addView(commaBtn)
+        addRow { row ->
+            val shiftBtn = makeKey("⇧", widthWeight = 1.5f)
+            shiftBtn.setOnClickListener {
+                shiftOn = onShiftToggle()
+                updateShiftVisual()
+            }
+            row.addView(shiftBtn)
+            shiftButton = shiftBtn
 
-        val dotBtn = makeKey(".")
-        dotBtn.setOnClickListener { onChar('.') }
-        ctrlRow1.addView(dotBtn)
+            for ((i, ch) in row3Lower.withIndex()) {
+                val btn = makeKey(ch.toString())
+                btn.setOnClickListener { onChar(if (shiftOn) row3Upper[i] else row3Lower[i]) }
+                row.addView(btn)
+                row3Buttons.add(btn)
+            }
 
-        val backspaceBtn = makeKey("⌫", widthWeight = 1.5f)
-        backspaceBtn.setOnClickListener { onBackspace() }
-        ctrlRow1.addView(backspaceBtn)
+            val backspaceBtn = makeKey("⌫", widthWeight = 1.5f)
+            backspaceBtn.setOnClickListener { onBackspace() }
+            row.addView(backspaceBtn)
+        }
 
-        addView(ctrlRow1)
+        addRow(marginBottom = false) { row ->
+            val statsBtn = makeKey("📊", widthWeight = 1.2f)
+            statsBtn.setOnClickListener { onOpenStats() }
+            row.addView(statsBtn)
 
-        val ctrlRow2 = LinearLayout(context)
-        ctrlRow2.orientation = HORIZONTAL
-        ctrlRow2.gravity = Gravity.CENTER
-        ctrlRow2.layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
+            val commaBtn = makeKey(",", widthWeight = 1f)
+            commaBtn.setOnClickListener { onChar(',') }
+            row.addView(commaBtn)
 
-        val statsBtn = makeKey("📊", widthWeight = 1.3f)
-        statsBtn.setOnClickListener { onOpenStats() }
-        ctrlRow2.addView(statsBtn)
+            val spaceBtn = makeKey("Пробел", widthWeight = 4f)
+            spaceBtn.setOnClickListener { onSpace() }
+            row.addView(spaceBtn)
 
-        val spaceBtn = makeKey("Пробел", widthWeight = 4f)
-        spaceBtn.setOnClickListener { onSpace() }
-        ctrlRow2.addView(spaceBtn)
+            val dotBtn = makeKey(".", widthWeight = 1f)
+            dotBtn.setOnClickListener { onChar('.') }
+            row.addView(dotBtn)
 
-        val enterBtn = makeKey("⏎", widthWeight = 1.3f)
-        enterBtn.setOnClickListener { onEnter() }
-        ctrlRow2.addView(enterBtn)
+            val enterBtn = makeKey("⏎", widthWeight = 1.5f)
+            enterBtn.setOnClickListener { onEnter() }
+            row.addView(enterBtn)
+        }
+    }
 
-        addView(ctrlRow2)
+    private inline fun addRow(marginBottom: Boolean = true, build: (LinearLayout) -> Unit) {
+        val row = LinearLayout(context)
+        row.orientation = HORIZONTAL
+        row.gravity = Gravity.CENTER
+        val params = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
+        if (marginBottom) params.bottomMargin = dp(6)
+        row.layoutParams = params
+        build(row)
+        addView(row)
     }
 
     private fun updateShiftVisual() {
-        shiftButton?.setBackgroundColor(
-            if (shiftOn) Color.parseColor("#9AA5B1") else Color.parseColor("#FFFFFF")
-        )
+        shiftButton?.background = makeKeyBackground(highlighted = shiftOn)
     }
 
     private fun makeKey(label: String, widthWeight: Float = 1f): Button {
         val btn = Button(context)
         btn.text = label
         btn.isAllCaps = false
-        btn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
+        btn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 19f)
         btn.setTextColor(Color.BLACK)
         btn.stateListAnimator = null
         btn.background = makeKeyBackground()
-        val params = LayoutParams(0, dp(58), widthWeight)
-        params.marginStart = dp(3)
-        params.marginEnd = dp(3)
+        val params = LayoutParams(0, dp(56), widthWeight)
+        params.marginStart = dp(2)
+        params.marginEnd = dp(2)
         btn.layoutParams = params
         btn.setPadding(0, 0, 0, 0)
         btn.elevation = dp(1).toFloat()
         return btn
     }
 
-    private fun makeKeyBackground(): android.graphics.drawable.Drawable {
+    private fun makeKeyBackground(highlighted: Boolean = false): android.graphics.drawable.Drawable {
         val normal = android.graphics.drawable.GradientDrawable()
-        normal.setColor(Color.WHITE)
+        normal.setColor(if (highlighted) Color.parseColor("#9AA5B1") else Color.WHITE)
         normal.cornerRadius = dp(6).toFloat()
 
         val pressed = android.graphics.drawable.GradientDrawable()
